@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar sesión · Nexo{% endblock %}
+
+{% block content %}
+<section class="auth-layout card">
+  <div class="auth-card card-body">
+    <div class="auth-heading">
+      <span class="eyebrow">GESTIÓN DE PRODUCTOS</span>
+      <h1>Acceso al inventario</h1>
+      <p>Inicia sesión para administrar los productos de la empresa.</p>
+    </div>
+
+    <form class="form-stack" action="{{ url_for('login') }}" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+      <div class="form-field">
+        <label class="form-label" for="usuario">Usuario o correo</label>
+        <input class="form-control" id="usuario" name="usuario" type="text" autocomplete="username" required />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="contrasena">Contraseña</label>
+        <input class="form-control" id="contrasena" name="contrasena" type="password" autocomplete="current-password" required />
+      </div>
+      <button class="btn button button-primary button-full" type="submit">
+        Entrar <span aria-hidden="true">→</span>
+      </button>
+    </form>
+
+    <p class="auth-note">
+      ¿Sin cuenta?
+      <a href="{{ url_for('registro') }}">Regístrate</a>
+    </p>
+  </div>
+  <aside class="auth-aside card">
+    <div class="aside-orb aside-orb-one"></div>
+    <div class="aside-orb aside-orb-two"></div>
+    <div class="aside-content">
+      <span class="aside-icon" aria-hidden="true">✦</span>
+      <h2>Panel de productos</h2>
+      <p>Agrega, edita y elimina productos desde un solo lugar.</p>
+    </div>
+  </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% set editando = producto is defined and producto %}
+{% block title %}{% if editando %}Editar producto{% else %}Nuevo producto{% endif %} · Nexo{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <a class="back-link" href="{{ url_for('productos') }}"><span aria-hidden="true">←</span> Volver a productos</a>
+
+  <section class="panel form-panel card">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">INVENTARIO</span>
+        <h1>{% if editando %}Editar producto{% else %}Agregar producto{% endif %}</h1>
+        <p>Completa los datos para mantener tu inventario actualizado.</p>
+      </div>
+    </div>
+
+    <form class="form-stack" action="" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+      <div class="form-field">
+        <label class="form-label" for="nombre">Nombre del producto</label>
+        <input class="form-control" id="nombre" name="nombre" type="text" value="{{ datos.get('nombre', producto.nombre if editando else '') }}" placeholder="Ej. Audífonos inalámbricos" maxlength="120" required />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="descripcion">Descripción <span class="label-optional">(opcional)</span></label>
+        <textarea class="form-control" id="descripcion" name="descripcion" rows="4" placeholder="Agrega detalles que ayuden a identificar el producto">{{ datos.get('descripcion', producto.descripcion if editando else '') }}</textarea>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6 form-field">
+          <label class="form-label" for="precio">Precio</label>
+          <div class="input-group">
+            <span class="input-group-text" aria-hidden="true">$</span>
+            <input class="form-control" id="precio" name="precio" type="number" min="0" step="0.01" value="{{ datos.get('precio', producto.precio if editando else '') }}" placeholder="0.00" required />
+          </div>
+        </div>
+        <div class="col-md-6 form-field">
+          <label class="form-label" for="stock">Existencias</label>
+          <input class="form-control" id="stock" name="stock" type="number" min="0" step="1" value="{{ datos.get('stock', producto.stock if editando else 0) }}" placeholder="0" required />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a class="btn button button-quiet" href="{{ url_for('productos') }}">Cancelar</a>
+        <button class="btn button button-primary" type="submit">
+          {% if editando %}Guardar cambios{% else %}Guardar producto{% endif %}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

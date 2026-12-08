@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Crear cuenta · Nexo{% endblock %}
+
+{% block content %}
+<section class="auth-layout card">
+  <div class="auth-card card-body">
+    <div class="auth-heading">
+      <span class="eyebrow">ÚNETE A NEXO</span>
+      <h1>Crear cuenta</h1>
+      <p>Registra tus datos para acceder al panel de inventario.</p>
+    </div>
+
+    <form class="form-stack" action="{{ url_for('registro') }}" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+      <div class="form-field">
+        <label class="form-label" for="usuario">Nombre de usuario</label>
+        <input class="form-control" id="usuario" name="usuario" type="text" value="{{ request.form.get('usuario', '') }}" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_.-]+" placeholder="Ej. usuario123" required />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="correo">Correo electrónico</label>
+        <input class="form-control" id="correo" name="correo" type="email" value="{{ request.form.get('correo', '') }}" autocomplete="email" maxlength="254" placeholder="tu@empresa.com" required />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="contrasena">Contraseña</label>
+        <input class="form-control" id="contrasena" name="contrasena" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="confirmar_contrasena">Confirmar contraseña</label>
+        <input class="form-control" id="confirmar_contrasena" name="confirmar_contrasena" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+      </div>
+      <button class="btn button button-primary button-full" type="submit">
+        Crear cuenta <span aria-hidden="true">→</span>
+      </button>
+    </form>
+
+    <p class="auth-note">
+      ¿Ya tienes cuenta?
+      <a href="{{ url_for('login') }}">Inicia sesión</a>
+    </p>
+  </div>
+  <aside class="auth-aside card">
+    <div class="aside-orb aside-orb-one"></div>
+    <div class="aside-orb aside-orb-two"></div>
+    <div class="aside-content">
+      <span class="aside-icon" aria-hidden="true">✦</span>
+      <p class="eyebrow">TU ESPACIO DE TRABAJO</p>
+      <h2>Administra tu inventario con claridad.</h2>
+      <p>Al crear tu cuenta podrás acceder a tus productos y mantenerlos organizados.</p>
+    </div>
+  </aside>
+</section>
+{% endblock %}
