@@ -19,7 +19,7 @@
   <div class="summary-icon" aria-hidden="true">▦</div>
   <div>
     <p class="summary-label">Productos registrados</p>
-    <p class="summary-value">{{ productos|default([], true)|length }}</p>
+    <p class="summary-value">{{ productos|length }}</p>
   </div>
   <span class="summary-caption">en tu inventario</span>
 </section>
@@ -27,42 +27,53 @@
 <section class="panel card">
   <div class="panel-heading">
     <div>
-      <h2>Todos los productos</h2>
+      <h2>{% if busqueda %}Resultado de búsqueda{% else %}Todos los productos{% endif %}</h2>
       <p>Información general de los artículos registrados.</p>
     </div>
+    <form action="{{ url_for('productos') }}" method="get" class="inventory-search">
+      <label class="visually-hidden" for="buscar-clave">Buscar por clave</label>
+      <input class="form-control" id="buscar-clave" name="clave" type="search"
+             maxlength="6" value="{{ busqueda or '' }}" placeholder="Buscar por clave" />
+      <button class="btn button button-secondary" type="submit">Buscar</button>
+      {% if busqueda %}
+        <a class="text-link" href="{{ url_for('productos') }}">Limpiar</a>
+      {% endif %}
+    </form>
   </div>
 
-  {% set lista_productos = productos|default([], true) %}
-  {% if lista_productos %}
+  {% if error %}
+    <p class="alert alert-danger" role="alert">{{ error }}</p>
+  {% elif productos %}
     <div class="table-wrap">
       <table class="product-table table table-hover align-middle">
         <thead>
           <tr>
-            <th scope="col">Producto</th>
+            <th scope="col">Clave</th>
+            <th scope="col">Descripción</th>
+            <th scope="col">Unidad</th>
             <th scope="col">Precio</th>
-            <th scope="col">Existencias</th>
+            <th scope="col">Existencia</th>
             <th scope="col"><span class="visually-hidden">Acciones</span></th>
           </tr>
         </thead>
         <tbody>
-          {% for producto in lista_productos %}
+          {% for producto in productos %}
             <tr>
-              <td>
-                <div class="product-name">{{ producto.nombre }}</div>
-                {% if producto.descripcion %}
-                  <div class="product-description">{{ producto.descripcion }}</div>
-                {% endif %}
-              </td>
-              <td class="price-cell">${{ "%.2f"|format(producto.precio|float) }}</td>
-              <td>
-                {% if producto.stock|int > 0 %}
-                  <span class="stock-badge badge rounded-pill text-bg-success">{{ producto.stock }} disponibles</span>
-                {% else %}
-                  <span class="stock-badge stock-empty badge rounded-pill text-bg-danger">Agotado</span>
-                {% endif %}
-              </td>
+              <td>{{ producto.clave }}</td>
+              <td>{{ producto.descripcion }}</td>
+              <td>{{ producto.unidad }}</td>
+              <td class="price-cell">${{ "%.2f"|format(producto.precio) }}</td>
+              <td>{{ producto.existencia }}</td>
               <td class="action-cell">
-                <a class="text-link" href="{{ url_for('producto_editar', producto_id=producto.id) }}" aria-label="Editar {{ producto.nombre }}">Editar</a>
+                <a class="text-link"
+                   href="{{ url_for('producto_editar', producto_id=producto.clave) }}"
+                   aria-label="Editar {{ producto.clave }}">Editar</a>
+                <form action="{{ url_for('producto_eliminar', producto_id=producto.clave) }}"
+                      method="post" class="inline-form"
+                      onsubmit="return confirm('¿Eliminar este producto?');">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+                  <button class="text-link" type="submit">Eliminar</button>
+                </form>
               </td>
             </tr>
           {% endfor %}
@@ -72,9 +83,17 @@
   {% else %}
     <div class="empty-state">
       <div class="empty-icon" aria-hidden="true">▦</div>
-      <h3>Aún no hay productos</h3>
-      <p>Agrega tu primer producto para empezar a organizar el inventario.</p>
-      <a class="btn button button-secondary" href="{{ url_for('producto_nuevo') }}">Agregar primer producto</a>
+      <h3>{% if no_encontrado %}No se encontró el producto{% else %}Aún no hay productos{% endif %}</h3>
+      <p>
+        {% if no_encontrado %}
+          No hay un producto registrado con la clave "{{ busqueda }}".
+        {% else %}
+          Agrega tu primer producto para empezar a organizar el inventario.
+        {% endif %}
+      </p>
+      {% if not no_encontrado %}
+        <a class="btn button button-secondary" href="{{ url_for('producto_nuevo') }}">Agregar primer producto</a>
+      {% endif %}
     </div>
   {% endif %}
 </section>
