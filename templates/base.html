@@ -2,68 +2,22 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#172554" />
-    <meta
-      name="description"
-      content="Administra tu inventario de productos de forma sencilla."
-    />
-    <title>{% block title %}Panel de productos{% endblock %}</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-      integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
-      crossorigin="anonymous"
-    />
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}"
-    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <title>{% block title %}Sistema de inventario{% endblock %}</title>
   </head>
   <body>
-    <header class="site-header">
-      <nav class="navbar navigation container" aria-label="Navegación principal">
-        <a class="navbar-brand brand" href="{{ url_for('inicio') }}" aria-label="Nexo, inicio">
-          <span class="brand-mark" aria-hidden="true">N</span>
-          <span>Nexo<span class="brand-accent">.</span></span>
-        </a>
-        <div class="navigation-links navbar-nav flex-row">
-          {% if session.get('user_id') %}
-            <a class="nav-link" href="{{ url_for('productos') }}">Productos</a>
-            <span class="nav-user">Hola, {{ session.get('username') }}</span>
-            <form class="logout-form" action="{{ url_for('logout') }}" method="post">
-              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
-              <button class="nav-button btn btn-outline-primary" type="submit">Cerrar sesión</button>
-            </form>
-          {% else %}
-            <a class="nav-button btn btn-outline-primary" href="{{ url_for('login') }}">Iniciar sesión</a>
-            <a class="nav-link" href="{{ url_for('registro') }}">Crear cuenta</a>
-          {% endif %}
-        </div>
-      </nav>
-    </header>
+    <div class="nav nav-tabs">
+        <a class="nav-link{% if request.endpoint == 'home' %} active{% endif %}" href="{{ url_for('home') }}"{% if request.endpoint == 'home' %} aria-current="page"{% endif %}>Home</a>
+        <a class="nav-link{% if request.endpoint == 'productos' %} active{% endif %}" href="{{ url_for('productos') }}"{% if request.endpoint == 'productos' %} aria-current="page"{% endif %}>Inventario</a>
+        {% block content %}
+        {% endblock %}
 
-    <main class="container page-content">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          <div class="flash-list" aria-live="polite">
-            {% for category, message in messages %}
-              <div
-                class="flash-message flash-{{ category }} alert {% if category in ['error', 'danger'] %}alert-danger{% elif category == 'success' %}alert-success{% else %}alert-primary{% endif %}"
-                role="alert"
-              >{{ message }}</div>
-            {% endfor %}
-          </div>
-        {% endif %}
-      {% endwith %}
-      {% block content %}{% endblock %}
-    </main>
-
-    <footer class="site-footer">
-      <div class="container footer-content">
-        <span>Nexo · Gestión de inventario</span>
-        <span>Organiza tu negocio, un producto a la vez.</span>
-      </div>
-    </footer>
+    </div>    
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
   </body>
 </html>
+

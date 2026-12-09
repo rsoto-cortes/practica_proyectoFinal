@@ -18,14 +18,33 @@
 
     <form class="form-stack" action="" method="post">
       <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
+      {% if errores %}
+        <div class="alert alert-danger" role="alert">
+          <ul>
+            {% for error in errores %}<li>{{ error }}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
       <div class="form-field">
-        <label class="form-label" for="nombre">Nombre del producto</label>
-        <input class="form-control" id="nombre" name="nombre" type="text" value="{{ datos.get('nombre', producto.nombre if editando else '') }}" placeholder="Ej. Audífonos inalámbricos" maxlength="120" required />
+        <label class="form-label" for="clave">Clave</label>
+        <input class="form-control" id="clave" name="clave" type="text"
+               value="{{ datos.get('clave', producto.clave if editando else '') }}"
+               maxlength="6" {% if editando %}readonly{% endif %} required />
       </div>
 
       <div class="form-field">
-        <label class="form-label" for="descripcion">Descripción <span class="label-optional">(opcional)</span></label>
-        <textarea class="form-control" id="descripcion" name="descripcion" rows="4" placeholder="Agrega detalles que ayuden a identificar el producto">{{ datos.get('descripcion', producto.descripcion if editando else '') }}</textarea>
+        <label class="form-label" for="descripcion">Descripción</label>
+        <input class="form-control" id="descripcion" name="descripcion" type="text"
+               value="{{ datos.get('descripcion', producto.descripcion if editando else '') }}"
+               maxlength="30" required />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="unidad">Unidad</label>
+        <input class="form-control" id="unidad" name="unidad" type="text"
+               value="{{ datos.get('unidad', producto.unidad if editando else '') }}"
+               maxlength="30" required />
       </div>
 
       <div class="row g-3">
@@ -37,8 +56,10 @@
           </div>
         </div>
         <div class="col-md-6 form-field">
-          <label class="form-label" for="stock">Existencias</label>
-          <input class="form-control" id="stock" name="stock" type="number" min="0" step="1" value="{{ datos.get('stock', producto.stock if editando else 0) }}" placeholder="0" required />
+          <label class="form-label" for="existencia">Existencia</label>
+          <input class="form-control" id="existencia" name="existencia" type="text" maxlength="25"
+                 value="{{ datos.get('existencia', producto.existencia if editando else '0') }}"
+                 placeholder="0" required />
         </div>
       </div>
 
