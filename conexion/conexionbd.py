@@ -35,8 +35,22 @@ class ConexionBD:
             print("Conexión exitosa a la base de datos.")
             return True
         except (psycopg.Error, KeyError) as error:
-            print("Error al conectar a la base de datos:", error)
+            error_text = str(error).encode("ascii", "backslashreplace").decode("ascii")
+            print("Error al conectar a la base de datos:", error_text)
             return False
+
+    def autenticar_usuario(self, nickname, password):
+        with self._crear_conexion() as conexion:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT nickname, name
+                    FROM mantenimiento.usuario
+                    WHERE nickname = %s AND password = %s
+                    """,
+                    (nickname, password),
+                )
+                return cursor.fetchone()
 
     def consultar_productos(self):
         with self._crear_conexion() as conexion:

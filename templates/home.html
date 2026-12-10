@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio · Inventario{% endblock %}
+
+{% block content %}
+<section class="home-welcome">
+  <span class="eyebrow">PANEL PRINCIPAL</span>
+  <h1>Bienvenido, {{ session.get('username') }}</h1>
+  <p>Administra tu inventario desde un solo lugar. Elige una acción para continuar.</p>
+</section>
+
+<section class="home-actions" aria-label="Acciones de inventario">
+  <a class="home-action-card" href="{{ url_for('producto_nuevo') }}">
+    <span class="home-action-icon add-icon" aria-hidden="true">+</span>
+    <span class="home-action-title">Agregar producto</span>
+    <span class="home-action-description">Registra un producto nuevo con su clave, unidad, precio y existencia.</span>
+    <span class="home-action-link">Crear producto <span aria-hidden="true">→</span></span>
+  </a>
+
+  <a class="home-action-card" href="{{ url_for('productos') }}">
+    <span class="home-action-icon view-icon" aria-hidden="true">▦</span>
+    <span class="home-action-title">Consultar inventario</span>
+    <span class="home-action-description">Consulta, busca y edita los productos registrados.</span>
+    <span class="home-action-link">Ver productos <span aria-hidden="true">→</span></span>
+  </a>
+
+  <a class="home-action-card" href="{{ url_for('productos') }}#lista-productos">
+    <span class="home-action-icon delete-icon" aria-hidden="true">−</span>
+    <span class="home-action-title">Eliminar producto</span>
+    <span class="home-action-description">Abre el inventario y elimina el producto que ya no necesitas.</span>
+    <span class="home-action-link">Elegir producto <span aria-hidden="true">→</span></span>
+  </a>
+</section>
+{% endblock %}

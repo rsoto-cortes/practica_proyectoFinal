@@ -1,6 +1,7 @@
 import os
 import secrets
 from decimal import Decimal, InvalidOperation
+from functools import wraps
 
 import psycopg
 from flask import (
@@ -17,6 +18,8 @@ from conexion.conexionbd import ConexionBD
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 
 @app.context_processor
@@ -93,22 +96,75 @@ def render_database_error(message):
     )
 
 
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if not session.get("nickname"):
+            return redirect(url_for("login"))
+        return view(*args, **kwargs)
+
+    return wrapped_view
+
+
 @app.route("/")
 def index():
-    return render_template("base.html")
+    if session.get("nickname"):
+        return redirect(url_for("home"))
+    return redirect(url_for("login"))
 
 
 @app.route("/home")
+@login_required
 def home():
     return render_template("home.html")
 
 
-@app.route("/login")
+@app.route("/login", methods=["GET", "POST"])
 def login():
+    if session.get("nickname"):
+        return redirect(url_for("home"))
+
+    if request.method == "POST":
+        nickname = request.form.get("nickname", "").strip()
+        password = request.form.get("password", "")
+        if not nickname or len(nickname) > 60 or not password or len(password) > 20:
+            return (
+                render_template(
+                    "login.html",
+                    mensaje="Ingresa un nickname y una contraseña válidos.",
+                    nickname=nickname,
+                ),
+                400,
+            )
+
+        try:
+            usuario = ConexionBD().autenticar_usuario(nickname, password)
+        except (psycopg.Error, KeyError):
+            app.logger.exception("No fue posible validar las credenciales.")
+            return render_database_error(
+                "No se pudo validar el acceso. Revisa la conexión con la base de datos."
+            )
+
+        if usuario is None:
+            return (
+                render_template(
+                    "login.html",
+                    mensaje="Nickname o contraseña incorrectos.",
+                    nickname=nickname,
+                ),
+                401,
+            )
+
+        session.clear()
+        session["nickname"] = usuario["nickname"]
+        session["username"] = usuario["name"]
+        return redirect(url_for("home"))
+
     return render_template("login.html")
 
 
 @app.route("/productos")
+@login_required
 def productos():
     clave = request.args.get("clave", "").strip()
     if len(clave) > 6:
@@ -144,6 +200,7 @@ def productos():
 
 
 @app.route("/productos/nuevo", methods=["GET", "POST"])
+@login_required
 def producto_nuevo():
     if request.method == "POST":
         producto, errores = validate_product_form()
@@ -178,6 +235,7 @@ def producto_nuevo():
 
 
 @app.route("/productos/editar/<string:producto_id>", methods=["GET", "POST"])
+@login_required
 def producto_editar(producto_id):
     try:
         producto_existente = ConexionBD().buscar_producto(producto_id)
@@ -228,6 +286,7 @@ def producto_editar(producto_id):
 
 
 @app.route("/productos/eliminar/<string:producto_id>", methods=["POST"])
+@login_required
 def producto_eliminar(producto_id):
     try:
         ConexionBD().eliminar_producto(producto_id)
@@ -238,6 +297,13 @@ def producto_eliminar(producto_id):
         )
 
     return redirect(url_for("productos"))
+
+
+@app.route("/logout", methods=["POST"])
+@login_required
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
 
 
 @app.route("/conectar_bd", methods=["POST"])

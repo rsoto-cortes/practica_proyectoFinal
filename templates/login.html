@@ -8,28 +8,31 @@
     <div class="auth-heading">
       <span class="eyebrow">GESTIÓN DE PRODUCTOS</span>
       <h1>Acceso al inventario</h1>
-      <p>Inicia sesión para administrar los productos de la empresa.</p>
+      <p>Ingresa tu nickname y contraseña registrados para continuar.</p>
     </div>
+
+    {% if mensaje %}
+      <div class="flash-message flash-error" role="alert">{{ mensaje }}</div>
+    {% endif %}
 
     <form class="form-stack" action="{{ url_for('login') }}" method="post">
       <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}" />
       <div class="form-field">
-        <label class="form-label" for="usuario">Usuario o correo</label>
-        <input class="form-control" id="usuario" name="usuario" type="text" autocomplete="username" required />
+        <label class="form-label" for="nickname">Nickname</label>
+        <input class="form-control" id="nickname" name="nickname" type="text"
+               value="{{ nickname or '' }}" maxlength="60" autocomplete="username" required />
       </div>
       <div class="form-field">
-        <label class="form-label" for="contrasena">Contraseña</label>
-        <input class="form-control" id="contrasena" name="contrasena" type="password" autocomplete="current-password" required />
+        <label class="form-label" for="password">Contraseña</label>
+        <input class="form-control" id="password" name="password" type="password"
+               maxlength="20" autocomplete="current-password" required />
       </div>
       <button class="btn button button-primary button-full" type="submit">
         Entrar <span aria-hidden="true">→</span>
       </button>
     </form>
 
-    <p class="auth-note">
-      ¿Solo deseas consultar el inventario?
-      <a href="{{ url_for('productos') }}">Ver productos</a>
-    </p>
+    <p class="auth-note">El acceso se verifica contra los usuarios de mantenimiento.</p>
   </div>
   <aside class="auth-aside card">
     <div class="aside-orb aside-orb-one"></div>
